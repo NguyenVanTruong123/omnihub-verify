@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OmniHub · Xác nhận email</title>
+<style>
+  :root { --accent:#2F6BFF; --bg:#EEF0F4; --text:#1B1F27; --dim:#586070; --ok:#1E9E5A; --warn:#BA7517; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg);
+         font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; color:var(--text); padding:20px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 8px 30px rgba(20,30,60,.10); padding:40px 36px; max-width:440px; width:100%; text-align:center; }
+  .brand { color:var(--accent); font-weight:700; font-size:20px; margin-bottom:20px; }
+  .icon { width:64px; height:64px; border-radius:50%; margin:0 auto 18px; display:flex; align-items:center; justify-content:center; font-size:34px; color:#fff; background:var(--ok); }
+  .icon.warn { background:var(--warn); }
+  h1 { font-size:22px; margin:0 0 10px; }
+  p { color:var(--dim); line-height:1.6; margin:0 0 8px; font-size:15px; }
+  .steps { text-align:left; background:#F5F7FB; border-radius:10px; padding:14px 18px; margin-top:20px; font-size:14px; color:var(--dim); }
+  .steps b { color:var(--text); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">OmniHub</div>
+  <div id="icon" class="icon">✓</div>
+  <h1 id="title">Email đã được xác nhận</h1>
+  <p id="msg">Tài khoản của bạn đã sẵn sàng.</p>
+  <div class="steps" id="steps">
+    <b>Bước tiếp theo:</b><br>
+    1. Mở ứng dụng <b>OmniHub</b> trên máy tính của bạn.<br>
+    2. Bấm <b>"Tôi đã xác nhận, đăng nhập"</b> hoặc đăng nhập bằng email và mật khẩu vừa tạo.<br>
+    Bạn có thể đóng trang này.
+  </div>
+</main>
+<script>
+  // Supabase gắn kết quả vào phần sau dấu # của địa chỉ (vd #error_code=otp_expired). Không có lỗi = xác nhận thành công.
+  (function () {
+    var h = location.hash.replace(/^#/, ""), p = {};
+    h.split("&").forEach(function (kv) { var a = kv.split("="); if (a[0]) p[a[0]] = decodeURIComponent((a[1] || "").replace(/\+/g, " ")); });
+    if (p.error || p.error_code) {
+      document.getElementById("icon").className = "icon warn";
+      document.getElementById("icon").textContent = "!";
+      if (p.error_code === "otp_expired") {
+        document.getElementById("title").textContent = "Liên kết đã dùng hoặc hết hạn";
+        document.getElementById("msg").textContent = "Nếu bạn vừa bấm liên kết này rồi thì email đã được xác nhận, cứ mở OmniHub và đăng nhập. Nếu chưa, hãy bấm \"Gửi lại email xác nhận\" trong ứng dụng.";
+      } else {
+        document.getElementById("title").textContent = "Chưa xác nhận được email";
+        document.getElementById("msg").textContent = "Hãy mở OmniHub và bấm \"Gửi lại email xác nhận\" để nhận liên kết mới.";
+      }
+      document.getElementById("steps").style.display = "none";
+    }
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);   // xóa phần # khỏi thanh địa chỉ
+  })();
+</script>
+</body>
+</html>
